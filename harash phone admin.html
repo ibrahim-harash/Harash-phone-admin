@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة الأدمن - حرش فون</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --card: #141822;
+      --card-2: #1c2230;
+      --gold: #f5b942;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --border: rgba(245, 185, 66, 0.25);
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    .topbar {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-gold { background: var(--gold); color: #0b0d12; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid rgba(255,255,255,0.2); }
+
+    #adminLoginScreen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .login-box {
+      width: 100%;
+      max-width: 390px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+    }
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+      display: grid;
+      gap: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+    .card h2 { margin: 0 0 14px; font-size: 18px; color: var(--gold); }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .row-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .preview-list {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .preview-list img {
+      width: 82px;
+      height: 82px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .status-msg { margin-top: 8px; font-size: 13px; min-height: 18px; }
+    .ok { color: var(--green); }
+    .err { color: var(--red); }
+
+    .prod-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card-2);
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="adminLoginScreen">
+    <div class="login-box">
+      <h2 style="margin:0 0 14px; color:var(--gold); text-align:center;">دخول الأدمن - حرش فون</h2>
+      <form id="adminLoginForm">
+        <div class="field">
+          <label>البريد الإلكتروني</label>
+          <input type="email" id="adminEmail" value="harash@gmail.com" required />
+        </div>
+        <div class="field">
+          <label>كلمة السر</label>
+          <input type="password" id="adminPass" value="12345@ibr7him" required />
+        </div>
+        <button type="submit" class="btn btn-gold" style="width:100%; padding:11px;">تسجيل الدخول</button>
+        <div class="status-msg" id="adminLoginMsg"></div>
+      </form>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <strong>لوحة إدارة حرش فون</strong>
+    <div style="display:flex; gap:8px;">
+      <a href="index.html" class="btn btn-gold">الذهاب إلى المتجر</a>
+      <button type="button" class="btn btn-outline" id="adminLogoutBtn">خروج</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. إضافة عملات للزبائن -->
+    <section class="card">
+      <h2>إضافة رصيد عملات للزبائن</h2>
+      <form id="creditForm" class="row-2">
+        <div class="field">
+          <label>اسم مستخدم الزبون</label>
+          <input type="text" id="targetUsername" placeholder="مثال: ahmed_99" required />
+        </div>
+        <div class="field">
+          <label>عدد العملات للإضافة</label>
+          <input type="number" id="coinsAmount" placeholder="مثال: 100" required />
+        </div>
+        <div class="field" style="display:flex; align-items:flex-end;">
+          <button type="submit" class="btn btn-gold" style="width:100%; padding:10px;">إضافة العملات</button>
+        </div>
+      </form>
+      <div class="status-msg" id="creditMsg"></div>
+    </section>
+
+    <!-- 2. تحديث قيمة العملة للمخطط البياني -->
+    <section class="card">
+      <h2>تحديث قيمة عملة حرش فون (المخطط اليومي)</h2>
+      <form id="rateForm" class="row-2">
+        <div class="field">
+          <label>قيمة 100 عملة حرش فون (بالليرة السورية الجديدة)</label>
+          <input type="number" id="newRateValue" placeholder="مثال: 1050" required />
+        </div>
+        <div class="field" style="display:flex; align-items:flex-end;">
+          <button type="submit" class="btn btn-gold" style="width:100%; padding:10px;">تحديث السعر ونشره بالمؤشر</button>
+        </div>
+      </form>
+      <div class="status-msg" id="rateMsg"></div>
+    </section>
+
+    <!-- 3. إضافة منتج جديد (حد أقصى 3 صور عبر ImgBB) -->
+    <section class="card">
+      <h2>إضافة منتج جديد (حد أقصى 3 صور)</h2>
+      <form id="productForm">
+        <div class="row-2">
+          <div class="field">
+            <label>اسم المنتج</label>
+            <input type="text" id="prodName" placeholder="مثال: سماعة بلوتوث" required />
+          </div>
+          <div class="field">
+            <label>السعر بعملة حرش فون فقط</label>
+            <input type="number" id="prodPrice" min="1" placeholder="مثال: 60" required />
+          </div>
+        </div>
+        <div class="field">
+          <label>وصف مختصر للمنتج</label>
+          <textarea id="prodDesc" rows="2" placeholder="تفاصيل سريعة عن المنتج..."></textarea>
+        </div>
+        <div class="field">
+          <label>اختر صور المنتج (بحد أقصى 3 صور)</label>
+          <input type="file" id="prodImagesInput" accept="image/*" multiple />
+          <div class="preview-list" id="imgPreviewList"></div>
+        </div>
+        <button type="submit" class="btn btn-gold" id="addProdBtn">رفع الصور ونشر المنتج</button>
+        <div class="status-msg" id="prodMsg"></div>
+      </form>
+
+      <div id="adminProductsList" style="margin-top:18px;"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      addDoc,
+      collection,
+      onSnapshot,
+      query,
+      orderBy,
+      increment,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCHH51wBNe9BwDrZsmQerXwRznDtg_Fj3A",
+      authDomain: "harash-phone-a97b0.firebaseapp.com",
+      projectId: "harash-phone-a97b0",
+      storageBucket: "harash-phone-a97b0.firebasestorage.app",
+      messagingSenderId: "238930420434",
+      appId: "1:238930420434:web:63a62071a79abf72de430b",
+      measurementId: "G-KB0BYQ4F0S"
+    };
+
+    const IMGBB_API_KEY = "abf88072a715fa24a4c11b7599a77261";
+    const ADMIN_EMAIL = "harash@gmail.com";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const adminLoginScreen = document.getElementById("adminLoginScreen");
+    const adminLoginForm = document.getElementById("adminLoginForm");
+    const adminLoginMsg = document.getElementById("adminLoginMsg");
+    const prodImagesInput = document.getElementById("prodImagesInput");
+    const imgPreviewList = document.getElementById("imgPreviewList");
+
+    let selectedFiles = [];
+
+    adminLoginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      adminLoginMsg.className = "status-msg";
+      adminLoginMsg.textContent = "جاري التحقق...";
+      const email = document.getElementById("adminEmail").value.trim();
+      const pass = document.getElementById("adminPass").value;
+
+      if (email.toLowerCase() !== ADMIN_EMAIL) {
+        adminLoginMsg.className = "status-msg err";
+        adminLoginMsg.textContent = "هذا الحساب غير مخول للدخول إلى لوحة الأدمن.";
+        return;
+      }
+
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+      } catch (err) {
+        adminLoginMsg.className = "status-msg err";
+        adminLoginMsg.textContent = "بيانات الدخول غير صحيحة أو الحساب غير مفعّل في Authentication.";
+      }
+    });
+
+    document.getElementById("adminLogoutBtn").addEventListener("click", async () => {
+      await signOut(auth);
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (user && user.email === ADMIN_EMAIL) {
+        adminLoginScreen.style.display = "none";
+        listenAdminProducts();
+      } else {
+        adminLoginScreen.style.display = "flex";
+      }
+    });
+
+    // إضافة عملات للزبون
+    document.getElementById("creditForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById("creditMsg");
+      const username = document.getElementById("targetUsername").value.trim().toLowerCase();
+      const amount = Number(document.getElementById("coinsAmount").value);
+
+      if (!username || !amount) return;
+
+      try {
+        const userRef = doc(db, "users", username);
+        const snap = await getDoc(userRef);
+        if (!snap.exists()) {
+          msg.className = "status-msg err";
+          msg.textContent = `المستخدم @${username} غير موجود في قاعدة البيانات.`;
+          return;
+        }
+        await updateDoc(userRef, {
+          balance: increment(amount),
+          updatedAt: serverTimestamp()
+        });
+        msg.className = "status-msg ok";
+        msg.textContent = `تم تحديث رصيد @${username} بمقدار (${amount > 0 ? "+" : ""}${amount}) عملة بنجاح.`;
+        e.target.reset();
+      } catch (err) {
+        msg.className = "status-msg err";
+        msg.textContent = "تعذر تحديث الرصيد، تأكد من صلاحيات Rules.";
+      }
+    });
+
+    // تحديث سعر العملة وتسجيل نقطة في المخطط البياني
+    document.getElementById("rateForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById("rateMsg");
+      const val = Number(document.getElementById("newRateValue").value);
+      if (!val || val <= 0) return;
+
+      try {
+        await setDoc(doc(db, "currency_config", "main"), {
+          sypPer100Coins: val,
+          updatedAt: serverTimestamp()
+        });
+        await addDoc(collection(db, "price_history"), {
+          price: val,
+          timestamp: serverTimestamp()
+        });
+        msg.className = "status-msg ok";
+        msg.textContent = `تم تحديث قيمة 100 عملة إلى ${val} ل.س جديدة وتحديث المخطط البياني.`;
+        e.target.reset();
+      } catch (err) {
+        msg.className = "status-msg err";
+        msg.textContent = "حدث خطأ أثناء تحديث السعر.";
+      }
+    });
+
+    // اختيار الصور (حد أقصى 3 صور)
+    prodImagesInput.addEventListener("change", () => {
+      const files = Array.from(prodImagesInput.files || []);
+      if (files.length > 3) {
+        alert("الحد الأقصى هو 3 صور لكل منتج. سيتم أخذ أول 3 صور فقط.");
+      }
+      selectedFiles = files.slice(0, 3);
+      imgPreviewList.innerHTML = "";
+      selectedFiles.forEach((f) => {
+        const url = URL.createObjectURL(f);
+        const img = document.createElement("img");
+        img.src = url;
+        imgPreviewList.appendChild(img);
+      });
+    });
+
+    async function uploadToImgBB(file) {
+      const fd = new FormData();
+      fd.append("image", file);
+      const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+        method: "POST",
+        body: fd
+      });
+      const json = await res.json();
+      if (!json.success || !json.data?.url) {
+        throw new Error("فشل رفع الصورة إلى ImgBB");
+      }
+      return json.data.url;
+    }
+
+    document.getElementById("productForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById("prodMsg");
+      const btn = document.getElementById("addProdBtn");
+
+      if (selectedFiles.length > 3) {
+        msg.className = "status-msg err";
+        msg.textContent = "مسموح بحد أقصى 3 صور فقط لكل منتج.";
+        return;
+      }
+
+      btn.disabled = true;
+      msg.className = "status-msg";
+      msg.textContent = "جاري رفع الصور ونشر المنتج...";
+
+      try {
+        const uploadedUrls = [];
+        for (const file of selectedFiles) {
+          const url = await uploadToImgBB(file);
+          uploadedUrls.push(url);
+        }
+
+        const name = document.getElementById("prodName").value.trim();
+        const priceCoins = Number(document.getElementById("prodPrice").value);
+        const description = document.getElementById("prodDesc").value.trim();
+
+        await addDoc(collection(db, "products"), {
+          name,
+          priceCoins,
+          description,
+          images: uploadedUrls,
+          createdAt: serverTimestamp()
+        });
+
+        msg.className = "status-msg ok";
+        msg.textContent = "تمت إضافة المنتج بنجاح!";
+        e.target.reset();
+        selectedFiles = [];
+        imgPreviewList.innerHTML = "";
+      } catch (err) {
+        msg.className = "status-msg err";
+        msg.textContent = "حدث خطأ أثناء رفع الصور أو حفظ المنتج.";
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function listenAdminProducts() {
+      const listEl = document.getElementById("adminProductsList");
+      const q = query(collection(db, "products"), orderBy("createdAt", "desc"));
+
+      onSnapshot(q, (snap) => {
+        listEl.innerHTML = `<h3 style="margin:0 0 8px; font-size:15px;">المنتجات الحالية (${snap.size})</h3>`;
+        snap.forEach((d) => {
+          const p = d.data();
+          const row = document.createElement("div");
+          row.className = "prod-item";
+          row.innerHTML = `
+            <div>
+              <strong>${p.name}</strong> — <span style="color:var(--gold);">${p.priceCoins} عملة</span>
+              <span style="color:var(--muted); font-size:12px;"> (${(p.images || []).length} صور)</span>
+            </div>
+            <button type="button" class="btn btn-red del-btn">حذف</button>
+          `;
+          row.querySelector(".del-btn").addEventListener("click", async () => {
+            await deleteDoc(doc(db, "products", d.id));
+          });
+          listEl.appendChild(row);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
