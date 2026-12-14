@@ -75,20 +75,22 @@
       padding: 24px;
     }
     .container {
-      max-width: 1060px;
+      max-width: 1080px;
       margin: 0 auto;
       padding: 20px 16px 50px;
       display: grid;
-      gap: 20px;
+      gap: 22px;
     }
     .panel {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 18px;
+      padding: 20px;
     }
-    .panel h2 {
+    .section-title {
       margin: 0 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
       font-size: 18px;
       color: var(--gold);
     }
@@ -111,6 +113,19 @@
       grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
       gap: 18px;
     }
+    .preview-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 8px 0 12px;
+    }
+    .preview-thumb {
+      width: 66px;
+      height: 66px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
     .prod-list-item {
       display: flex;
       align-items: center;
@@ -130,7 +145,7 @@
     <div class="login-card">
       <h2 style="margin:0 0 6px; color:var(--gold); text-align:center;">دخول الأدمن — حرش فون</h2>
       <p style="margin:0 0 16px; color:var(--muted); font-size:13px; text-align:center;">
-        سجّل بحساب الإدارة لإدارة الأرصدة والأسعار والمنتجات
+        سجّل بحساب الإدارة لإدارة الأرصدة وتنزيل المنتجات وتحديث السعر
       </p>
       <form id="adminLoginForm">
         <div class="field">
@@ -156,12 +171,12 @@
   </header>
 
   <main class="container">
-    <div class="two-col">
 
-      <!-- 1. إضافة رصيد عملة حرش فون لأي مستخدم عن طريق الإيميل -->
-      <section class="panel">
-        <h2>إضافة رصيد عملة عبر البريد الإلكتروني</h2>
-        <form id="addBalanceForm">
+    <!-- القسم الأول: إضافة رصيد للزبائن عبر الإيميل -->
+    <section class="panel" id="customerBalanceSection">
+      <h2 class="section-title">قسم إضافة رصيد للزبائن</h2>
+      <form id="addBalanceForm">
+        <div class="two-col">
           <div class="field">
             <label>البريد الإلكتروني للزبون</label>
             <input type="email" id="targetUserEmail" placeholder="customer@gmail.com" required />
@@ -170,29 +185,15 @@
             <label>كمية عملة حرش فون المراد إضافتها</label>
             <input type="number" id="coinsToAdd" min="1" step="1" placeholder="مثال: 500" required />
           </div>
-          <button type="submit" class="btn btn-gold" style="width:100%;">إضافة الرصيد فوراً</button>
-          <div class="msg" id="balanceMsg"></div>
-        </form>
-      </section>
+        </div>
+        <button type="submit" class="btn btn-gold" style="width:100%;">إضافة الرصيد لحساب الزبون</button>
+        <div class="msg" id="balanceMsg"></div>
+      </form>
+    </section>
 
-      <!-- 2. تحديث قيمة 100 عملة حرش فون بالليرة السورية -->
-      <section class="panel">
-        <h2>تحديث سعر عملة حرش فون</h2>
-        <form id="rateForm">
-          <div class="field">
-            <label>قيمة 100 عملة حرش فون (بالليرة السورية)</label>
-            <input type="number" id="sypRateInput" min="1" step="1" value="1000" required />
-          </div>
-          <button type="submit" class="btn btn-gold" style="width:100%;">حفظ وتحديث المؤشر</button>
-          <div class="msg" id="rateMsg"></div>
-        </form>
-      </section>
-
-    </div>
-
-    <!-- 3. إضافة وحذف المنتجات -->
-    <section class="panel">
-      <h2>إدارة المنتجات (السعر بعملة حرش فون)</h2>
+    <!-- القسم الثاني: قسم تنزيل المنتجات (إضافة صور من الجهاز مباشرة + عرض وحذف) -->
+    <section class="panel" id="uploadProductsSection">
+      <h2 class="section-title">قسم تنزيل المنتجات</h2>
       <div class="two-col">
         <form id="addProductForm">
           <div class="field">
@@ -204,23 +205,38 @@
             <input type="number" id="prodPriceCoins" min="1" step="1" placeholder="مثال: 250" required />
           </div>
           <div class="field">
-            <label>روابط الصور (حتى 3 روابط مفصولة بفاصلة)</label>
-            <input type="text" id="prodImages" placeholder="https://i.ibb.co/..." />
+            <label>اختيار صور المنتج من الجهاز (حتى 3 صور)</label>
+            <input type="file" id="prodImagesFile" accept="image/*" multiple />
           </div>
+          <div class="preview-row" id="imagesPreview"></div>
           <div class="field">
             <label>الوصف</label>
             <textarea id="prodDesc" rows="2" placeholder="وصف مختصر للمنتج"></textarea>
           </div>
-          <button type="submit" class="btn btn-gold" style="width:100%;">نشر المنتج</button>
+          <button type="submit" class="btn btn-gold" style="width:100%;" id="publishProdBtn">تنزيل المنتج في المتجر</button>
           <div class="msg" id="prodMsg"></div>
         </form>
 
         <div>
-          <div style="font-size:14px; font-weight:700; margin-bottom:10px; color:var(--muted);">المنتجات الحالية</div>
+          <div style="font-size:14px; font-weight:700; margin-bottom:10px; color:var(--muted);">المنتجات المنزلة حالياً</div>
           <div id="adminProductsList"></div>
         </div>
       </div>
     </section>
+
+    <!-- القسم الثالث: تحديث سعر 100 عملة حرش فون بالليرة السورية -->
+    <section class="panel" id="currencyRateSection">
+      <h2 class="section-title">قسم تحديث سعر عملة حرش فون</h2>
+      <form id="rateForm">
+        <div class="field">
+          <label>قيمة 100 عملة حرش فون (بالليرة السورية)</label>
+          <input type="number" id="sypRateInput" min="1" step="1" value="1000" required />
+        </div>
+        <button type="submit" class="btn btn-gold" style="width:100%;">حفظ وتحديث المؤشر</button>
+        <div class="msg" id="rateMsg"></div>
+      </form>
+    </section>
+
   </main>
 
   <script type="module">
@@ -265,6 +281,9 @@
 
     const adminLoginScreen = document.getElementById("adminLoginScreen");
     const adminLoginMsg = document.getElementById("adminLoginMsg");
+    const prodImagesFileInput = document.getElementById("prodImagesFile");
+    const imagesPreviewEl = document.getElementById("imagesPreview");
+    let compressedImagesDataUrl = [];
 
     onAuthStateChanged(auth, (user) => {
       if (user && (user.email || "").toLowerCase() === ADMIN_EMAIL) {
@@ -302,7 +321,48 @@
       await signOut(auth);
     });
 
-    /* إضافة رصيد للزبون عن طريق البريد الإلكتروني */
+    /* ضغط الصور المختارة من الجهاز لتناسب Firestore بسهولة */
+    function compressImageFile(file, maxWidth = 800, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    prodImagesFileInput.addEventListener("change", async () => {
+      imagesPreviewEl.innerHTML = "";
+      compressedImagesDataUrl = [];
+      const files = Array.from(prodImagesFileInput.files || []).slice(0, 3);
+      for (const file of files) {
+        try {
+          const dataUrl = await compressImageFile(file);
+          compressedImagesDataUrl.push(dataUrl);
+          const img = document.createElement("img");
+          img.src = dataUrl;
+          img.className = "preview-thumb";
+          imagesPreviewEl.appendChild(img);
+        } catch (err) {
+          console.error(err);
+        }
+      }
+    });
+
+    /* قسم إضافة رصيد للزبائن عبر الإيميل */
     document.getElementById("addBalanceForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const msgEl = document.getElementById("balanceMsg");
@@ -352,6 +412,47 @@
       }
     });
 
+    /* قسم تنزيل المنتجات (إضافة منتج بصور من الجهاز) */
+    document.getElementById("addProductForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const msgEl = document.getElementById("prodMsg");
+      const btnEl = document.getElementById("publishProdBtn");
+      msgEl.className = "msg";
+      msgEl.textContent = "جاري تنزيل المنتج...";
+      btnEl.disabled = true;
+
+      const name = document.getElementById("prodName").value.trim();
+      const priceCoins = Number(document.getElementById("prodPriceCoins").value);
+      const description = document.getElementById("prodDesc").value.trim();
+
+      if (!name || !Number.isFinite(priceCoins) || priceCoins <= 0) {
+        msgEl.className = "msg err";
+        msgEl.textContent = "أدخل اسم المنتج وسعراً صحيحاً بالعملة.";
+        btnEl.disabled = false;
+        return;
+      }
+
+      try {
+        await addDoc(collection(db, "products"), {
+          name,
+          priceCoins,
+          images: compressedImagesDataUrl,
+          description,
+          createdAt: serverTimestamp()
+        });
+        msgEl.className = "msg ok";
+        msgEl.textContent = "تم تنزيل المنتج بنجاح.";
+        e.target.reset();
+        imagesPreviewEl.innerHTML = "";
+        compressedImagesDataUrl = [];
+      } catch (err) {
+        msgEl.className = "msg err";
+        msgEl.textContent = `تعذر تنزيل المنتج: ${err.code || ""}`;
+      } finally {
+        btnEl.disabled = false;
+      }
+    });
+
     /* تحديث السعر والمؤشر البياني */
     document.getElementById("rateForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -380,44 +481,6 @@
       } catch (err) {
         msgEl.className = "msg err";
         msgEl.textContent = `خطأ في تحديث السعر: ${err.code || ""}`;
-      }
-    });
-
-    /* إضافة منتج */
-    document.getElementById("addProductForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const msgEl = document.getElementById("prodMsg");
-      msgEl.className = "msg";
-
-      const name = document.getElementById("prodName").value.trim();
-      const priceCoins = Number(document.getElementById("prodPriceCoins").value);
-      const imagesRaw = document.getElementById("prodImages").value.trim();
-      const description = document.getElementById("prodDesc").value.trim();
-
-      const images = imagesRaw
-        ? imagesRaw.split(",").map((u) => u.trim()).filter(Boolean).slice(0, 3)
-        : [];
-
-      if (!name || !Number.isFinite(priceCoins) || priceCoins <= 0) {
-        msgEl.className = "msg err";
-        msgEl.textContent = "أدخل اسم المنتج وسعراً صحيحاً بالعملة.";
-        return;
-      }
-
-      try {
-        await addDoc(collection(db, "products"), {
-          name,
-          priceCoins,
-          images,
-          description,
-          createdAt: serverTimestamp()
-        });
-        msgEl.className = "msg ok";
-        msgEl.textContent = "تم نشر المنتج بنجاح.";
-        e.target.reset();
-      } catch (err) {
-        msgEl.className = "msg err";
-        msgEl.textContent = `تعذر نشر المنتج: ${err.code || ""}`;
       }
     });
 
