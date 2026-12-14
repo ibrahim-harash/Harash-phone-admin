@@ -61,7 +61,7 @@
       inset: 0;
       background: rgba(8, 10, 15, 0.98);
       z-index: 100;
-      display: flex;
+      display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
@@ -140,12 +140,11 @@
 </head>
 <body>
 
-  <!-- شاشة دخول الأدمن -->
   <div id="adminLoginScreen">
     <div class="login-card">
       <h2 style="margin:0 0 6px; color:var(--gold); text-align:center;">دخول الأدمن — حرش فون</h2>
       <p style="margin:0 0 16px; color:var(--muted); font-size:13px; text-align:center;">
-        سجّل بحساب الإدارة لإدارة الأرصدة وتنزيل المنتجات وتحديث السعر
+        سجّل مرة واحدة ليُحفظ دخولك في لوحة الأدمن
       </p>
       <form id="adminLoginForm">
         <div class="field">
@@ -172,7 +171,6 @@
 
   <main class="container">
 
-    <!-- القسم الأول: إضافة رصيد للزبائن عبر الإيميل -->
     <section class="panel" id="customerBalanceSection">
       <h2 class="section-title">قسم إضافة رصيد للزبائن</h2>
       <form id="addBalanceForm">
@@ -191,7 +189,6 @@
       </form>
     </section>
 
-    <!-- القسم الثاني: قسم تنزيل المنتجات (إضافة صور من الجهاز مباشرة + عرض وحذف) -->
     <section class="panel" id="uploadProductsSection">
       <h2 class="section-title">قسم تنزيل المنتجات</h2>
       <div class="two-col">
@@ -224,7 +221,6 @@
       </div>
     </section>
 
-    <!-- القسم الثالث: تحديث سعر 100 عملة حرش فون بالليرة السورية -->
     <section class="panel" id="currencyRateSection">
       <h2 class="section-title">قسم تحديث سعر عملة حرش فون</h2>
       <form id="rateForm">
@@ -245,7 +241,9 @@
       getAuth,
       signInWithEmailAndPassword,
       onAuthStateChanged,
-      signOut
+      signOut,
+      setPersistence,
+      browserLocalPersistence
     } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
     import {
       getFirestore,
@@ -264,6 +262,7 @@
     } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 
     const ADMIN_EMAIL = "harash@gmail.com";
+    const SAVED_ADMIN_KEY = "harash_saved_admin_v1";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCHH51wBNe9BwDrZsmQerXwRznDtg_Fj3A",
@@ -279,19 +278,61 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
+
     const adminLoginScreen = document.getElementById("adminLoginScreen");
     const adminLoginMsg = document.getElementById("adminLoginMsg");
     const prodImagesFileInput = document.getElementById("prodImagesFile");
     const imagesPreviewEl = document.getElementById("imagesPreview");
     let compressedImagesDataUrl = [];
+    let productsListenerStarted = false;
+    let restoringAdmin = false;
 
-    onAuthStateChanged(auth, (user) => {
+    function saveAdminCreds(email, password) {
+      try {
+        localStorage.setItem(SAVED_ADMIN_KEY, JSON.stringify({ email, password }));
+      } catch {}
+    }
+
+    function getSavedAdminCreds() {
+      try {
+        const raw = localStorage.getItem(SAVED_ADMIN_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed?.email === ADMIN_EMAIL && parsed?.password) return parsed;
+      } catch {}
+      return null;
+    }
+
+    function clearSavedAdminCreds() {
+      try {
+        localStorage.removeItem(SAVED_ADMIN_KEY);
+      } catch {}
+    }
+
+    onAuthStateChanged(auth, async (user) => {
       if (user && (user.email || "").toLowerCase() === ADMIN_EMAIL) {
         adminLoginScreen.style.display = "none";
-        loadAdminProducts();
-      } else {
-        adminLoginScreen.style.display = "flex";
+        if (!productsListenerStarted) {
+          productsListenerStarted = true;
+          loadAdminProducts();
+        }
+        return;
       }
+
+      const savedAdmin = getSavedAdminCreds();
+      if (savedAdmin && !restoringAdmin) {
+        restoringAdmin = true;
+        try {
+          await signInWithEmailAndPassword(auth, savedAdmin.email, savedAdmin.password);
+          restoringAdmin = false;
+          return;
+        } catch {
+          restoringAdmin = false;
+        }
+      }
+
+      adminLoginScreen.style.display = "flex";
     });
 
     document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
@@ -309,8 +350,9 @@
 
       try {
         await signInWithEmailAndPassword(auth, email, pass);
+        saveAdminCreds(email, pass);
         adminLoginMsg.className = "msg ok";
-        adminLoginMsg.textContent = "تم تسجيل الدخول بنجاح.";
+        adminLoginMsg.textContent = "تم تسجيل الدخول وحفظ الجلسة.";
       } catch (err) {
         adminLoginMsg.className = "msg err";
         adminLoginMsg.textContent = `خطأ في الدخول: ${err.code || "تحقق من البيانات"}`;
@@ -318,10 +360,10 @@
     });
 
     document.getElementById("adminLogoutBtn").addEventListener("click", async () => {
+      clearSavedAdminCreds();
       await signOut(auth);
     });
 
-    /* ضغط الصور المختارة من الجهاز لتناسب Firestore بسهولة */
     function compressImageFile(file, maxWidth = 800, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -362,7 +404,6 @@
       }
     });
 
-    /* قسم إضافة رصيد للزبائن عبر الإيميل */
     document.getElementById("addBalanceForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const msgEl = document.getElementById("balanceMsg");
@@ -412,7 +453,6 @@
       }
     });
 
-    /* قسم تنزيل المنتجات (إضافة منتج بصور من الجهاز) */
     document.getElementById("addProductForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const msgEl = document.getElementById("prodMsg");
@@ -453,7 +493,6 @@
       }
     });
 
-    /* تحديث السعر والمؤشر البياني */
     document.getElementById("rateForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const msgEl = document.getElementById("rateMsg");
